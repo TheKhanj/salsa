@@ -15,6 +15,9 @@ endif
 
 all: doc $(BUILD_DIR)/salsa
 
+docker:
+	docker build -t salsa .
+
 doc: $(MAN_GZ_FILES)
 
 $(BUILD_DIR)/salsa: $(SRC_FILES)
