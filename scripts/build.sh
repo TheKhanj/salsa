@@ -1,5 +1,5 @@
 #!/bin/sh
-set -eu
+set -eux
 
 target=${2:?usage: build.sh build os_arch_extra}
 
@@ -29,8 +29,9 @@ case "$1" in
 build)
 	echo "Build $os-$arch${extra:+ ($extra)}..." >&2
 
+	# shellcheck disable=SC2086
 	env CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" $flags \
-		go build -trimpath -ldflags "$LD_FLAGS" \
+		go build -trimpath -ldflags "${LD_FLAGS:-}" \
 		-o "./release/salsa_$target_suffix" .
 
 	echo "Build $os-$arch${extra:+ ($extra)} done" >&2
