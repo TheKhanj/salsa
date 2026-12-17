@@ -13,10 +13,23 @@ ifneq ($(VERSION),dev)
 LD_FLAGS += -s -w
 endif
 
+IMAGE := ghcr.io/thekhanj/salsa
+
+include mk/targets.mk
+
 all: doc $(BUILD_DIR)/salsa
 
-docker:
-	docker build -t salsa .
+release: $(addprefix release/salsa_,$(subst :,_,$(OS_TARGETS)))
+
+release/salsa_%: ./ci/goreleaser/Makefile $(SRC_FILES)
+	OS_TARGETS=$(subst _,:,$*) make -f $<
+
+docker-%: release/salsa_linux_% doc
+	docker buildx build \
+		--platform linux/$* \
+		--build-arg BINARY=$< \
+		-t $(IMAGE):$(VERSION) \
+		.
 
 doc: $(MAN_GZ_FILES)
 
@@ -42,4 +55,4 @@ install-doc: $(MAN_GZ_FILES) all
 	install -m 644 $(MAN_GZ_FILES) $(MAN_DIR)/man$(SECTION)
 
 clean:
-	rm -rf $(BUILD_DIR) doc/*.gz
+	rm -rf $(BUILD_DIR) doc/*.gz release
