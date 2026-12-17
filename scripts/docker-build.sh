@@ -2,19 +2,12 @@
 set -eu
 
 image=ghcr.io/thekhanj/salsa
-binary=${1:?usage: docker.sh binary platform}
-platform=${2:?usage: docker.sh binary platform}
-
-args=
-if [ "${PUSH:-}" = 1 ]; then
-	args=--push
-else
-	args=--load
-fi
+binary=${1:?usage: docker-build.sh binary arch}
+arch=${2:?usage: docker-build.sh binary arch}
+version=${VERSION:-latest}
 
 docker buildx build \
-	--platform "linux/$platform" \
+	--platform "linux/$arch" \
 	--build-arg BINARY="$binary" \
-	-t "$image:${VERSION:-latest}" \
-	$args \
+	-t "$image:$version-$arch" \
 	.
