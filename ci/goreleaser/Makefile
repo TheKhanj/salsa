@@ -41,6 +41,6 @@ all:
 			flags=GOMIPS=$${extra}; \
 		fi; \
 		echo "Build $${os}-$${arch}$${extra:+ ($${extra})}..."; \
-		env GOOS=$${os} GOARCH=$${arch} $${flags} go build -trimpath -ldflags "$(LD_FLAGS)" -o ./release/salsa_$${target_suffix} .; \
+		env CGO_ENABLED=0 GOOS=$${os} GOARCH=$${arch} $${flags} go build -trimpath -ldflags "$(LD_FLAGS)" -o ./release/salsa_$${target_suffix} .; \
 		echo "Build $${os}-$${arch}$${extra:+ ($${extra})} done"; \
 	)
