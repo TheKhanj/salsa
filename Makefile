@@ -1,5 +1,4 @@
 GZIP = gzip -9
-BUILD_DIR = build
 MAN_DIR = /usr/local/share/man
 BIN_DIR = /usr/local/bin
 SECTION = 1
@@ -13,12 +12,11 @@ ifneq ($(VERSION),dev)
 LD_FLAGS += -s -w
 endif
 
-IMAGE := ghcr.io/thekhanj/salsa
-
 include mk/targets.mk
 include mk/build.mk
+include mk/docker.mk
 
-all: doc $(BUILD_DIR)/salsa
+all: doc salsa
 
 doc: $(MAN_GZ_FILES)
 
@@ -34,24 +32,17 @@ build-all: $(addprefix release/stamps/.,$(subst :,_,$(OS_TARGETS)))
 version:
 	@echo "$(VERSION)"
 
-docker-%: release/salsa_linux_% doc
-	docker buildx build \
-		--platform linux/$* \
-		--build-arg BINARY=$< \
-		-t $(IMAGE):$(VERSION) \
-		.
-
 doc/%.gz: doc/%.roff
 	$(GZIP) -c $< > $@
 
 install: install-doc install-bin
 
 install-bin: all
-	install -m 755 $(BUILD_DIR)/salsa $(BIN_DIR)
+	install -m 755 salsa $(BIN_DIR)
 
 install-doc: $(MAN_GZ_FILES) all
 	install -d $(MAN_DIR)/man$(SECTION)
 	install -m 644 $(MAN_GZ_FILES) $(MAN_DIR)/man$(SECTION)
 
 clean:
-	rm -rf $(BUILD_DIR) doc/*.gz release
+	rm -rf salsa doc/*.gz release

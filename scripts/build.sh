@@ -1,11 +1,11 @@
 #!/bin/sh
-set -eux
+set -eu
 
 target=${2:?usage: build.sh build os_arch_extra}
 
-os=$(printf '%s' "$target" | cut -d _ -f 1)
-arch=$(printf '%s' "$target" | cut -d _ -f 2)
-extra=$(printf '%s' "$target" | cut -d _ -f 3)
+os=$(printf '%s' "$target" | cut -d: -f 1)
+arch=$(printf '%s' "$target" | cut -d: -f 2)
+extra=$(printf '%s' "$target" | cut -d: -f 3)
 
 flags=
 target_suffix=${os}_${arch}
