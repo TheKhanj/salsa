@@ -20,18 +20,10 @@ ifneq ($(VERSION),dev)
 LD_FLAGS += -s -w
 endif
 
-# TODO: not supported yet
-# windows:amd64 windows:arm64
-os-archs=darwin:amd64 darwin:arm64 \
-	freebsd:amd64 freebsd:386 freebsd:arm64 \
-	openbsd:amd64 openbsd:386 openbsd:arm64 \
-	linux:amd64 linux:386 linux:arm64 linux:arm:7 linux:arm:5 \
-	linux:mips64 linux:mips64le linux:mips:softfloat linux:mipsle:softfloat \
-	linux:riscv64 linux:loong64 \
-	android:arm64
+include mk/targets.mk
 
 all:
-	@$(foreach n, $(os-archs), \
+	@$(foreach n, $(OS_TARGETS), \
 		os=$(shell echo "$(n)" | cut -d : -f 1); \
 		arch=$(shell echo "$(n)" | cut -d : -f 2); \
 		extra=$(shell echo "$(n)" | cut -d : -f 3); \
