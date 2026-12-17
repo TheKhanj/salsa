@@ -16,13 +16,19 @@ endif
 IMAGE := ghcr.io/thekhanj/salsa
 
 include mk/targets.mk
+include mk/build.mk
 
 all: doc $(BUILD_DIR)/salsa
 
-release: $(addprefix release/salsa_,$(subst :,_,$(OS_TARGETS)))
+doc: $(MAN_GZ_FILES)
 
-release/salsa_%: ./ci/goreleaser/Makefile $(SRC_FILES)
-	OS_TARGETS=$(subst _,:,$*) make -f $<
+salsa: $(SRC_FILES)
+	go build \
+		-trimpath \
+		-ldflags "$(LD_FLAGS)" \
+		-o $@
+
+build-all: $(addsuffix /.stamp,$(addprefix release/,$(subst :,_,$(OS_TARGETS))))
 
 docker-%: release/salsa_linux_% doc
 	docker buildx build \
@@ -30,17 +36,6 @@ docker-%: release/salsa_linux_% doc
 		--build-arg BINARY=$< \
 		-t $(IMAGE):$(VERSION) \
 		.
-
-doc: $(MAN_GZ_FILES)
-
-$(BUILD_DIR)/salsa: $(SRC_FILES)
-	go build \
-		-trimpath \
-		-ldflags "$(LD_FLAGS)" \
-		-o $@
-
-$(BUILD_DIR):
-	mkdir -p $(BUILD_DIR)
 
 doc/%.gz: doc/%.roff
 	$(GZIP) -c $< > $@
