@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-image=salsa
+image=ghcr.io/thekhanj/salsa
 binary=${1:?usage: docker-build.sh binary platform}
 platform=${2:?usage: docker-build.sh binary platform}
 arch="$(echo "$platform" | sed 's|/|-|g')"
