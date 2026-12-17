@@ -1,5 +1,4 @@
-docker-all: docker-amd64 docker-386 docker-arm64 docker-arm-v7 docker-arm-v6 docker-mips64le docker-riscv64
-	# TODO: docker-ppc64le docker-s390x
+docker-all: docker-amd64 docker-386 docker-arm64 docker-arm-v7 docker-arm-v6 docker-riscv64
 
 docker-amd64: release/stamps/.linux_amd64 doc
 	./scripts/docker-build.sh release/salsa_linux_amd64 amd64
@@ -16,14 +15,17 @@ docker-arm-v7: release/stamps/.linux_arm_hf doc
 docker-arm-v6: release/stamps/.linux_arm doc
 	./scripts/docker-build.sh release/salsa_linux_arm arm/v6
 
+# not being used
 docker-ppc64le: release/stamps/.linux_ppc64le doc
 	./scripts/docker-build.sh release/salsa_linux_ppc64le ppc64le
 
+# not being used
 docker-s390x: release/stamps/.linux_s390x doc
 	./scripts/docker-build.sh release/salsa_linux_s390x s390x
 
 docker-riscv64: release/stamps/.linux_riscv64 doc
 	./scripts/docker-build.sh release/salsa_linux_riscv64 riscv64
 
+# not supported yet
 docker-mips64le: release/stamps/.linux_mips64le doc
 	./scripts/docker-build.sh release/salsa_linux_mips64le mips64le
