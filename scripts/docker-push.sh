@@ -3,6 +3,7 @@ set -eu
 
 image=ghcr.io/thekhanj/salsa
 version=${VERSION:-latest}
+version=${version#v}
 
 echo "Publishing multi-platform image $image:$version"
 
