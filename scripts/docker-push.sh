@@ -12,7 +12,8 @@ refs=()
 
 for platform in "${platforms[@]}"; do
 	arch="${platform//\//-}"
-	refs+=("salsa:$version-$arch")
+	refs+=("$image:$version-$arch")
+	docker push "$image:$version-$arch"
 done
 
 docker buildx imagetools create \
