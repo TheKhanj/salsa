@@ -30,7 +30,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push Docker images
+      - name: Build Docker images
         run: make -j"$(nproc)" docker-all
 
       - name: Publish multi-platform manifest
