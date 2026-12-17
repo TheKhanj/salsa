@@ -3,30 +3,28 @@ set -eu
 
 target=${2:?usage: build.sh build os_arch_extra}
 
-os=$(printf '%s' "$target" | cut -d: -f 1)
-arch=$(printf '%s' "$target" | cut -d: -f 2)
-extra=$(printf '%s' "$target" | cut -d: -f 3)
+get_os() { printf '%s' "$target" | cut -d: -f1; }
+get_arch() { printf '%s' "$target" | cut -d: -f2; }
+get_extra() { printf '%s' "$target" | cut -d: -f3; }
 
-flags=
-target_suffix=${os}_${arch}
-
-if [ "$os" = linux ] && [ "$arch" = arm ] && [ -n "$extra" ]; then
-	case "$extra" in
-	7)
-		flags="GOARM=7"
-		target_suffix=${os}_arm_hf
-		;;
-	5)
-		flags="GOARM=5"
-		target_suffix=${os}_arm
-		;;
+get_flags() {
+	case "$os:$arch:$extra" in
+	linux:arm:7) printf '%s' 'GOARM=7' ;;
+	linux:arm:5) printf '%s' 'GOARM=5' ;;
+	linux:mips:*) printf 'GOMIPS=%s' "$extra" ;;
+	linux:mipsle:*) printf 'GOMIPS=%s' "$extra" ;;
 	esac
-elif [ "$os" = linux ] && { [ "$arch" = mips ] || [ "$arch" = mipsle ]; } && [ -n "$extra" ]; then
-	flags="GOMIPS=$extra"
-fi
+}
 
-case "$1" in
-build)
+get_target_suffix() {
+	case "$os:$arch:$extra" in
+	linux:arm:7) printf '%s' linux_arm_hf ;;
+	linux:arm:5) printf '%s' linux_arm ;;
+	*) printf '%s_%s' "$os" "$arch" ;;
+	esac
+}
+
+build() {
 	echo "Build $os-$arch${extra:+ ($extra)}..." >&2
 
 	# shellcheck disable=SC2086
@@ -35,8 +33,15 @@ build)
 		-o "./release/salsa_$target_suffix" .
 
 	echo "Build $os-$arch${extra:+ ($extra)} done" >&2
-	;;
-target_suffix)
-	echo "$target_suffix"
-	;;
+}
+
+os=$(get_os)
+arch=$(get_arch)
+extra=$(get_extra)
+flags=$(get_flags)
+target_suffix=$(get_target_suffix)
+
+case "$1" in
+build) build ;;
+target_suffix) printf '%s\n' "$target_suffix" ;;
 esac
