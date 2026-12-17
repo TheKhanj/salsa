@@ -20,7 +20,7 @@ jobs:
           go-version: "1.24"
 
       - name: Build packages
-        run: ./ci/goreleaser/package.sh
+        run: ./scripts/package.sh
 
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v6
