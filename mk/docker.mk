@@ -9,7 +9,7 @@ docker-386: release/stamps/.linux_386 doc
 docker-arm64: release/stamps/.linux_arm64 doc
 	VERSION=$(VERSION) PUSH=$(PUSH) ./scripts/docker-build.sh release/salsa_linux_arm64 arm64
 
-docker-arm-v7: release/stamps/.linux_arm_hf doc
+docker-arm-v7: release/stamps/.linux_arm_7 doc
 	VERSION=$(VERSION) PUSH=$(PUSH) ./scripts/docker-build.sh release/salsa_linux_arm_hf arm/v7
 
 docker-arm-v6: release/stamps/.linux_arm doc
