@@ -1,4 +1,4 @@
-release/%/.stamp:
+release/stamps/.%:
 	os=$(shell echo "$*" | cut -d _ -f 1); \
 	arch=$(shell echo "$*" | cut -d _ -f 2); \
 	extra=$(shell echo "$*" | cut -d _ -f 3); \
@@ -16,6 +16,6 @@ release/%/.stamp:
 		flags=GOMIPS=$${extra}; \
 	fi; \
 	echo "Build $${os}-$${arch}$${extra:+ ($${extra})}..."; \
-	env CGO_ENABLED=0 GOOS=$${os} GOARCH=$${arch} $${flags} go build -trimpath -ldflags "$(LD_FLAGS)" -o ./release/$*/salsa_$${target_suffix} .;
-	touch $@; \
+	env CGO_ENABLED=0 GOOS=$${os} GOARCH=$${arch} $${flags} go build -trimpath -ldflags "$(LD_FLAGS)" -o ./release/salsa_$${target_suffix} .;
+	mkdir -p "$$(dirname "$@")" && touch "$@"; \
 	echo "Build $${os}-$${arch}$${extra:+ ($${extra})} done"; \

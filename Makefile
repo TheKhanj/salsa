@@ -28,7 +28,11 @@ salsa: $(SRC_FILES)
 		-ldflags "$(LD_FLAGS)" \
 		-o $@
 
-build-all: $(addsuffix /.stamp,$(addprefix release/,$(subst :,_,$(OS_TARGETS))))
+build-all: $(addprefix release/stamps/.,$(subst :,_,$(OS_TARGETS)))
+
+.PHONY: version
+version:
+	@echo "$(VERSION)"
 
 docker-%: release/salsa_linux_% doc
 	docker buildx build \

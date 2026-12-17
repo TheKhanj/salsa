@@ -18,17 +18,16 @@
 
 set -e
 
-make
-if [ $? -ne 0 ]; then
-	echo "make error"
+if ! make doc; then
+	echo "failed to build the man pages"
 	exit 1
 fi
 
-salsa_version=$(./build/salsa -v)
+salsa_version=$(make version)
 echo "build version: $salsa_version"
 
 # cross_compiles
-make -f ./ci/goreleaser/Makefile
+make -j"$(nproc)" build-all
 
 rm -rf ./release/packages
 mkdir -p ./release/packages
@@ -43,37 +42,37 @@ for os in $os_all; do
 	for arch in $arch_all; do
 		for extra in $extra_all; do
 			suffix="${os}_${arch}"
-			if [ "x${extra}" != x"_" ]; then
+			if [ "${extra}" != "_" ]; then
 				suffix="${os}_${arch}_${extra}"
 			fi
 			salsa_dir_name="salsa_${salsa_version}_${suffix}"
 			salsa_path="./packages/salsa_${salsa_version}_${suffix}"
 
-			if [ "x${os}" = x"windows" ]; then
+			if [ "${os}" = "windows" ]; then
 				if [ ! -f "./salsa_${os}_${arch}.exe" ]; then
 					continue
 				fi
-				mkdir ${salsa_path}
-				mv ./salsa_${os}_${arch}.exe ${salsa_path}/salsa.exe
+				mkdir "${salsa_path}"
+				mv "./salsa_${os}_${arch}.exe" "${salsa_path}/salsa.exe"
 			else
 				if [ ! -f "./salsa_${suffix}" ]; then
 					continue
 				fi
-				mkdir ${salsa_path}
-				mv ./salsa_${suffix} ${salsa_path}/salsa
+				mkdir "${salsa_path}"
+				mv "./salsa_${suffix}" "${salsa_path}/salsa"
 			fi
-			cp ../install ${salsa_path}
-			cp ../doc/salsa.1.gz ${salsa_path}/salsa.1.gz
+			cp ../install "${salsa_path}"
+			cp ../doc/salsa.1.gz "${salsa_path}/salsa.1.gz"
 
 			# packages
 			cd ./packages
-			if [ "x${os}" = x"windows" ]; then
-				zip -rq ${salsa_dir_name}.zip ${salsa_dir_name}
+			if [ "${os}" = "windows" ]; then
+				zip -rq "${salsa_dir_name}.zip" "${salsa_dir_name}"
 			else
-				tar -zcf ${salsa_dir_name}.tar.gz ${salsa_dir_name}
+				tar -zcf "${salsa_dir_name}.tar.gz" "${salsa_dir_name}"
 			fi
 			cd ..
-			rm -rf ${salsa_path}
+			rm -rf "${salsa_path}"
 		done
 	done
 done
